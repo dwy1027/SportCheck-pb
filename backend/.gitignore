@@ -1,0 +1,8 @@
+# Archivos locales de PHPUnit
+phpunit.phar
+.phpunit.result.cache
+
+# Evitar subir la base de datos sqlite local, secrets y vendor si en el futuro se usa Composer
+vendor/
+.env
+*.sqlite

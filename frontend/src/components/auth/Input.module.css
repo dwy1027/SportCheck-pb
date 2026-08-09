@@ -1,0 +1,74 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--accent-primary);
+  border-radius: var(--border-radius);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.inputPassword {
+  padding-right: 44px;
+}
+
+.inputError {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.15);
+}
+
+.inputFocused {
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  border-color: var(--accent-primary);
+}
+
+.toggleBtn {
+  position: absolute;
+  right: 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.toggleBtn:hover {
+  color: var(--text-primary);
+}
+
+.errorMsg {
+  font-size: 12px;
+  color: var(--error);
+  margin-top: 2px;
+}

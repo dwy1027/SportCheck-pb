@@ -1,0 +1,196 @@
+.wellness-container {
+  min-height: 100vh;
+  background-color: #0b1923;
+  /* Fondo oscuro exterior */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  color: #fff;
+}
+
+.wellness-card {
+  background-color: #121e26;
+  /* Fondo de la tarjeta */
+  width: 100%;
+  max-width: 380px;
+  border-radius: 30px;
+  padding: 30px 25px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  border: 1px solid #1f3a35;
+  /* Borde sutil verduzco */
+  position: relative;
+  overflow: hidden;
+}
+
+.wellness-header {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 20px;
+}
+
+.logo-placeholder {
+  font-size: 1.1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  color: #e0e0e0;
+  letter-spacing: 0.5px;
+}
+
+.logo-check {
+  color: #00e075;
+  font-size: 1.5rem;
+  margin-right: -5px;
+  z-index: 1;
+}
+
+.logo-highlight {
+  color: #00e075;
+}
+
+.greeting {
+  font-size: 1.15rem;
+  text-align: center;
+  margin: 0;
+  font-weight: 500;
+  color: #f5f5f5;
+}
+
+.subtitle {
+  font-size: 0.9rem;
+  text-align: center;
+  color: #8fa3b0;
+  margin-top: 6px;
+  margin-bottom: 35px;
+}
+
+.wellness-form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.slider-header label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #dde6ed;
+}
+
+.slider-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #00e075;
+}
+
+.slider-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon {
+  font-size: 1.1rem;
+  color: #5c7484;
+  /* Iconos grises */
+}
+
+/* Custom Slider Styling */
+.custom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: #20313c;
+  /* Track del slider */
+  border-radius: 5px;
+  outline: none;
+  cursor: pointer;
+}
+
+.custom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #00e075;
+  box-shadow: 0 0 12px rgba(0, 224, 117, 0.7);
+  cursor: pointer;
+  transition: transform 0.15s ease-in-out;
+}
+
+.custom-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #00e075;
+  box-shadow: 0 0 12px rgba(0, 224, 117, 0.7);
+  cursor: pointer;
+  transition: transform 0.15s ease-in-out;
+  border: none;
+}
+
+.custom-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 15px;
+  gap: 15px;
+}
+
+.btn-submit {
+  background-color: #00e075;
+  color: #0b1923;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 30px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 224, 117, 0.25);
+  transition: all 0.2s ease;
+  width: auto;
+}
+
+.btn-submit:hover {
+  background-color: #00fa82;
+  box-shadow: 0 6px 20px rgba(0, 224, 117, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: #fff;
+  text-decoration: underline;
+  font-size: 0.85rem;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.btn-link:hover {
+  opacity: 1;
+}
+
+i.fa-solid {
+  color: #00ff85;
+}

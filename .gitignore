@@ -1,0 +1,63 @@
+# ============================================
+# SportCheck - .gitignore
+# ============================================
+
+# === NODE (Frontend) ===
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Build outputs
+dist/
+build/
+*.local
+
+# === PHP (Backend) ===
+vendor/
+composer.phar
+composer.lock
+
+# === Entorno y Configuración ===
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Configuración BD sensible (si creas versión local)
+backend/config/database.local.php
+
+# === IDEs ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# === Logs ===
+*.log
+logs/
+*.sqlite
+
+# === Testing ===
+coverage/
+.nyc_output/
+
+# === Temporales ===
+tmp/
+temp/
+*.tmp
+
+# === Sistema Operativo ===
+Thumbs.db
+Desktop.ini
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# === Otros ===
+.cache/
+.parcel-cache/

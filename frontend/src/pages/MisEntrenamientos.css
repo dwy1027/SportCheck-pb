@@ -1,0 +1,333 @@
+/* ================================================================
+   MisEntrenamientos.css — Estilos exclusivos para la pantalla
+   de entrenamientos del jugador.
+   Paleta base: #031421 → #051c2c · acento #22d39a
+   ================================================================ */
+
+/* ── Stats banner ─────────────────────────────────────────────── */
+.ent-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.ent-stat-card {
+  background: #08131f;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ent-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+}
+
+.ent-stat-icon {
+  font-size: 26px;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(34, 211, 154, 0.25));
+}
+
+.ent-stat-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: #f3f8fb;
+  line-height: 1;
+}
+
+.ent-stat-unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: #93a5b5;
+  margin-left: 3px;
+}
+
+.ent-stat-label {
+  font-size: 12px;
+  color: #6d8597;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* ── Tabs ─────────────────────────────────────────────────────── */
+.ent-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ent-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #08131f;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #8aa0b4;
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.ent-tab:hover {
+  background: rgba(34, 211, 154, 0.06);
+  color: #c8dce8;
+}
+
+.ent-tab.active {
+  background: rgba(34, 211, 154, 0.13);
+  border-color: rgba(34, 211, 154, 0.35);
+  color: #22d39a;
+}
+
+.ent-tab-count {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #d6e5ed;
+}
+
+.ent-tab.active .ent-tab-count {
+  background: rgba(34, 211, 154, 0.18);
+  color: #22d39a;
+}
+
+/* ── List card ────────────────────────────────────────────────── */
+.ent-list-card {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+/* ── List header ─────────────────────────────────────────────── */
+.ent-list-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4f6a7c;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ── Training row ────────────────────────────────────────────── */
+.ent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background 0.12s ease;
+  gap: 12px;
+}
+
+.ent-row:last-child {
+  border-bottom: none;
+}
+
+.ent-row:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.ent-row-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ent-type-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(34, 211, 154, 0.08);
+  border: 1px solid rgba(34, 211, 154, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.ent-row-info {
+  min-width: 0;
+}
+
+.ent-row-date {
+  font-size: 14px;
+  font-weight: 700;
+  color: #e4eef5;
+  margin-bottom: 4px;
+}
+
+.ent-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: #6d8597;
+}
+
+.ent-dur {
+  color: #7fa8c0;
+}
+
+.ent-team-name {
+  color: #7fa8c0;
+  font-weight: 600;
+}
+
+.ent-team-avg {
+  color: #5b7a8f;
+}
+
+/* ── Row right ───────────────────────────────────────────────── */
+.ent-row-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.ent-rpe-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ent-workload {
+  text-align: right;
+  min-width: 70px;
+}
+
+.ent-wl-value {
+  font-size: 16px;
+  font-weight: 800;
+  color: #d6e5ed;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.ent-wl-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badge-low   { background: rgba(34, 211, 154, 0.14); color: #22d39a; }
+.badge-mid   { background: rgba(234, 179, 8, 0.14);  color: #eab308; }
+.badge-high  { background: rgba(245, 158, 11, 0.14); color: #f59e0b; }
+.badge-vhigh { background: rgba(239, 68, 68, 0.14);  color: #ef4444; }
+
+/* ── Empty state ─────────────────────────────────────────────── */
+.ent-empty {
+  padding: 48px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ent-empty-icon {
+  font-size: 52px;
+  margin-bottom: 8px;
+  opacity: 0.6;
+}
+
+.ent-empty-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #d6e5ed;
+  margin: 0;
+}
+
+.ent-empty-sub {
+  font-size: 14px;
+  color: #5b7a8f;
+  margin: 0 0 16px;
+  max-width: 340px;
+}
+
+/* ── Loading ─────────────────────────────────────────────────── */
+.ent-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 48px 24px;
+  color: #6d8597;
+  font-size: 14px;
+}
+
+.ent-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid rgba(34, 211, 154, 0.18);
+  border-top-color: #22d39a;
+  animation: ent-spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes ent-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── CTA row ─────────────────────────────────────────────────── */
+.ent-cta-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .ent-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .ent-stats-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .ent-tabs {
+    flex-wrap: wrap;
+  }
+
+  .ent-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .ent-row-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .ent-cta-row {
+    justify-content: stretch;
+  }
+
+  .ent-cta-row .primary-button {
+    max-width: 100% !important;
+  }
+}

@@ -1,0 +1,91 @@
+.profile-wrapper {
+  max-width: 600px;
+  margin: 0 auto;
+  padding-top: 40px;
+}
+
+.profile-avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.profile-avatar-wrapper {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  padding: 8px; /* Espacio para el borde exterior tipo progreso */
+  background: conic-gradient(#22d39a 100%, transparent 0%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.profile-avatar-wrapper:hover {
+  transform: scale(1.02);
+}
+
+.profile-avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #0d1a28; /* Fondo detrás de la imagen vacía */
+  overflow: hidden;
+  border: 4px solid #08131f; /* Simula la separación oscura entre imagen y anillo */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar-placeholder {
+  color: #f4f7fb;
+  font-size: 64px;
+}
+
+.profile-status-dot {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #22d39a;
+  border: 3px solid #08131f;
+}
+
+/* Ocultar input nativo */
+.profile-file-input {
+  display: none;
+}
+
+.profile-form-section {
+  background: #08131f; 
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Modificador del botón reutilizado */
+.profile-save-container {
+  margin-top: 30px;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

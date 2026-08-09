@@ -1,0 +1,33 @@
+.container {
+  display: flex;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  padding: 4px;
+  gap: 4px;
+  width: 100%;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all var(--transition);
+  letter-spacing: 0.3px;
+}
+
+.activeTab {
+  background: var(--bg-primary);
+  color: var(--accent-primary);
+  box-shadow: 0 0 12px var(--accent-glow);
+  border-color: var(--accent-primary);
+}
+
+.inactiveTab {
+  background: transparent;
+  color: var(--text-secondary);
+}

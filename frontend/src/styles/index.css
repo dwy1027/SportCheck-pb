@@ -1,0 +1,106 @@
+/* 
+  Importamos la fuente 'Inter' desde Google Fonts.
+  Esta fuente es moderna, muy legible y común en UIs actuales. 
+  Aquí pedimos varios pesos (grosores): 300, 400, 500, 600, 700 y 800.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* 
+
+  El selector '*' significa "todos los elementos".
+  Al poner box-sizing: border-box, nos aseguramos que si a un div
+  le ponemos 100px de ancho y 10px de padding, siga midiendo 100px
+  (el padding se incluye en el ancho total, no lo hace más grande).
+*/
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 
+
+  Definimos las variables en :root (la raíz del documento) para que
+  podamos usarlas en cualquier archivo CSS (ej: var(--bg-primary)).
+  Si el día de mañana queremos cambiar el verde neón por azul, 
+  sólo cambiamos la variable "--accent-primary" y todo se actualiza.
+*/
+:root {
+  /* Colores de fondo oscuros */
+  --bg-primary: #0a1628;
+  /* Fondo base de toda la web */
+  --bg-secondary: #1a2332;
+  /* Fondo de las cajas de texto (inputs) y botones */
+  --bg-tertiary: #2a3342;
+  /* Fondo para bordes inactivos o estados "hover" */
+
+  /* Colores de acento (Principal: Verde Neón) */
+  --accent-primary: #00ff88;
+  /* Verde brillante principal */
+  --accent-hover: #00cc66;
+  /* Verde más oscuro para cuando el ratón pasa por encima */
+  --accent-glow: rgba(0, 255, 136, 0.25);
+  /* Versión semi-transparente para la luz/resplandor (box-shadow) */
+
+  /* Colores de texto */
+  --text-primary: #ffffff;
+  /* Blanco para títulos principales */
+  --text-secondary: #8899aa;
+  /* Gris claro/azulado para subtítulos y placeholders */
+
+  /* Sistema de errores */
+  --error: #ff4d6d;
+  /* Rojo vibrante para errores (contraseña incorrecta) */
+  --error-bg: rgba(255, 77, 109, 0.1);
+  /* Fondo rojizo translúcido para campos con error */
+
+  /* Variables generales de estructura */
+  --border-radius: 12px;
+  /* Redondeo por defecto de todos los botones e inputs */
+  --transition: 200ms ease;
+  /* Velocidad de las animaciones (ej: al hacer hover) */
+}
+
+
+html,
+body,
+#root {
+  height: 100%;
+  /* 100dvh ocupa el 100% de la altura de la pantalla (Dynamic View Height) */
+  min-height: 100dvh;
+}
+
+html {
+  overflow-y: scroll; /* Force vertical scrollbar to prevent layout shifts */
+}
+
+body {
+  /* Aplicamos la fuente importada en el punto 1 */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Usamos las variables definidas en :root */
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+
+  /* Suaviza los bordes de las letras para que se vean mejor en pantallas HD */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 
+  El div #root es donde React inyecta toda la aplicación.
+  Lo convertimos en un contenedor Flex para centrar la tarjeta
+  de Login / Registro exactamente en el centro de la pantalla.
+*/
+#root {
+  display: flex;
+  align-items: flex-start;
+  /* flex-start evita que el contenido largo (registro) se corte por arriba */
+  justify-content: center;
+  /* Centrar horizontalmente */
+  padding: 24px 16px;
+  /* Margen de seguridad para móviles */
+  min-height: 100dvh;
+}
