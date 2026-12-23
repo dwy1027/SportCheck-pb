@@ -6,9 +6,12 @@
 // DELETE ?user_id=X&team_id=Y → Abandonar un equipo
 // ============================================================
 require_once '../config/database.php';
+require_once 'helpers/auth.php';
 header("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS");
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 header('Content-Type: application/json; charset=utf-8');
+
+$auth = require_auth($pdo);
 
 function respond(int $code, array $body): void {
     http_response_code($code);
@@ -22,8 +25,7 @@ switch ($method) {
 
     // ── GET: equipos a los que pertenece el jugador ───────────
     case 'GET':
-        $user_id = intval($_GET['user_id'] ?? 0);
-        if ($user_id === 0) respond(400, ['success' => false, 'message' => 'Falta user_id']);
+        $user_id = require_self_id($auth, intval($_GET['user_id'] ?? 0));
 
         try {
             $stmt = $pdo->prepare("
@@ -43,7 +45,7 @@ switch ($method) {
             respond(200, ['success' => true, 'data' => $stmt->fetchAll()]);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
+            respond(500, ['success' => false, 'message' => 'Error BD']);
         }
         break;
 
@@ -51,11 +53,11 @@ switch ($method) {
     // Body: { user_id, access_code }
     case 'POST':
         $data        = json_decode(file_get_contents('php://input'), true);
-        $user_id     = intval(trim($data['user_id']     ?? 0));
+        $user_id     = require_self_id($auth, intval(trim($data['user_id'] ?? 0)));
         $access_code = strtoupper(trim($data['access_code'] ?? ''));
 
-        if ($user_id === 0 || empty($access_code))
-            respond(400, ['success' => false, 'message' => 'Faltan user_id o access_code']);
+        if (empty($access_code))
+            respond(400, ['success' => false, 'message' => 'Falta access_code']);
 
         if (!preg_match('/^[A-Z0-9]{6}$/', $access_code))
             respond(400, ['success' => false, 'message' => 'El código debe tener exactamente 6 caracteres alfanuméricos']);
@@ -100,17 +102,17 @@ switch ($method) {
             ]);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
+            respond(500, ['success' => false, 'message' => 'Error BD']);
         }
         break;
 
     // ── DELETE: abandonar un equipo ───────────────────────────
     case 'DELETE':
-        $user_id = intval($_GET['user_id'] ?? 0);
+        $user_id = require_self_id($auth, intval($_GET['user_id'] ?? 0));
         $team_id = intval($_GET['team_id'] ?? 0);
 
-        if ($user_id === 0 || $team_id === 0)
-            respond(400, ['success' => false, 'message' => 'Faltan user_id y team_id']);
+        if ($team_id === 0)
+            respond(400, ['success' => false, 'message' => 'Falta team_id']);
 
         try {
             $stmt = $pdo->prepare("DELETE FROM `teammembership` WHERE user_id = :uid AND team_id = :tid");
@@ -122,7 +124,7 @@ switch ($method) {
             respond(200, ['success' => true, 'message' => 'Has abandonado el equipo.']);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
+            respond(500, ['success' => false, 'message' => 'Error BD']);
         }
         break;
 

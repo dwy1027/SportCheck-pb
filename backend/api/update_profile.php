@@ -1,89 +1,96 @@
 <?php
 require_once '../config/database.php';
+require_once 'helpers/auth.php';
 
-// Cabeceras CORS resueltas en database.php (pero las interceptamos preflight por si acaso)
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit;
 }
 
-// Inicializar variables esperadas de $_POST 
-$user_id = $_POST['user_id'] ?? null;
+$auth = require_auth($pdo);
+$user_id = (int) $auth['user_id'];
+
 $nombre = $_POST['nombre'] ?? '';
 $email = $_POST['email'] ?? '';
 $password = $_POST['password'] ?? '';
-// Roles enviados como JSON string desde el frontend, ej: '["player","coach"]'
 $rolesJson = $_POST['roles'] ?? '[]';
 $newRoles = json_decode($rolesJson, true) ?: [];
 
-if (!$user_id) {
-    http_response_code(400);
-    echo json_encode(["success" => false, "message" => "El ID de usuario (user_id) es obligatorio"]);
-    exit;
-}
-
-// Mapa de nombre de rol → id_role (según la tabla `role` de la BD)
 $roleNameToId = [
     'player' => 1,
     'coach'  => 2,
-    'admin'  => 3,
 ];
 
+$allowedRoles = [];
+foreach ($newRoles as $roleName) {
+    if (isset($roleNameToId[$roleName])) {
+        $allowedRoles[] = $roleName;
+    }
+}
+
 try {
-    // ── 1. Actualizar datos básicos del usuario ──
     $sql = "UPDATE user SET name = ?, email = ?";
     $params = [$nombre, $email];
-    
-    // Si la contraseña existe, la procesamos
+
     if (!empty($password)) {
         $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
         $sql .= ", password_hash = ?";
         $params[] = $hashedPassword;
     }
-    
-    // Tratamiento de foto de perfil
+
     if (isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
-        $targetDir = "../uploads/profiles/";
-        
-        if (!is_dir($targetDir)) {
-            mkdir($targetDir, 0777, true);
+        $tmpPath = $_FILES['foto']['tmp_name'];
+        $size = (int) $_FILES['foto']['size'];
+        if ($size <= 0 || $size > 2 * 1024 * 1024) {
+            http_response_code(400);
+            echo json_encode(["success" => false, "message" => "La imagen debe pesar como máximo 2 MB"]);
+            exit;
         }
-        
-        // Generamos un nombre protegido usando timestamp
-        $fileName = time() . "_" . basename($_FILES["foto"]["name"]);
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($tmpPath);
+        $allowedMimes = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+            'image/gif'  => 'gif',
+        ];
+        if (!isset($allowedMimes[$mime])) {
+            http_response_code(400);
+            echo json_encode(["success" => false, "message" => "Solo se permiten imágenes JPEG, PNG, WEBP o GIF"]);
+            exit;
+        }
+
+        $targetDir = "../uploads/profiles/";
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        $fileName = bin2hex(random_bytes(16)) . '.' . $allowedMimes[$mime];
         $targetFilePath = $targetDir . $fileName;
-        
-        // Ejecutamos el traslado físico del disco
-        if (move_uploaded_file($_FILES["foto"]["tmp_name"], $targetFilePath)) {
+
+        if (move_uploaded_file($tmpPath, $targetFilePath)) {
             $sql .= ", profile_image = ?";
             $params[] = $fileName;
         }
     }
-    
-    // Finalizamos la consulta inyectando el blindaje del target
+
     $sql .= " WHERE user_id = ?";
     $params[] = $user_id;
 
     $stmt = $pdo->prepare($sql);
     $resultado = $stmt->execute($params);
 
-    // ── 2. Actualizar roles en user_role ──
-    // Solo actualizamos si el frontend envió roles (array no vacío)
-    if (!empty($newRoles)) {
-        // Borrar todos los roles actuales del usuario
+    if (!empty($allowedRoles)) {
         $stmtDel = $pdo->prepare("DELETE FROM user_role WHERE user_id = ?");
         $stmtDel->execute([$user_id]);
 
-        // Insertar los nuevos roles
         $stmtIns = $pdo->prepare("INSERT INTO user_role (user_id, role_id) VALUES (?, ?)");
-        foreach ($newRoles as $roleName) {
-            $roleId = $roleNameToId[$roleName] ?? null;
-            if ($roleId !== null) {
-                $stmtIns->execute([$user_id, $roleId]);
-            }
+        foreach ($allowedRoles as $roleName) {
+            $stmtIns->execute([$user_id, $roleNameToId[$roleName]]);
         }
     }
-    
+
     if ($resultado) {
         $response = ["success" => true, "status" => "success", "message" => "Perfil actualizado en BD correctamente"];
         if (isset($fileName)) {
@@ -94,9 +101,7 @@ try {
         http_response_code(500);
         echo json_encode(["success" => false, "status" => "error", "message" => "No se guardó"]);
     }
-
 } catch (\PDOException $e) {
     http_response_code(500);
-    echo json_encode(["success" => false, "status" => "error", "message" => "Error DB fatal: " . $e->getMessage()]);
+    echo json_encode(["success" => false, "status" => "error", "message" => "Error al actualizar el perfil"]);
 }
-?>

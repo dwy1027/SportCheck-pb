@@ -1,8 +1,5 @@
 <?php
 header("Content-Type: application/json");
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
@@ -10,16 +7,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once "../config/database.php";
+require_once "helpers/auth.php";
 
+$auth = require_auth($pdo);
 $data = json_decode(file_get_contents("php://input"), true);
-$user_id = isset($_GET['user_id']) ? intval($_GET['user_id']) : (isset($data['user_id']) ? intval($data['user_id']) : 0);
+$requested_id = isset($_GET['user_id']) ? intval($_GET['user_id']) : (isset($data['user_id']) ? intval($data['user_id']) : 0);
+$user_id = require_self_or_coach_of_player($pdo, $auth, $requested_id);
 $current_team_id = isset($_GET['team_id']) ? intval($_GET['team_id']) : (isset($data['team_id']) ? intval($data['team_id']) : 0);
-
-if ($user_id <= 0) {
-    http_response_code(400);
-    echo json_encode(["success" => false, "message" => "user_id no válido"]);
-    exit;
-}
 
 try {
     // 1. Fetch Wellness History
@@ -188,6 +182,6 @@ try {
     http_response_code(500);
     echo json_encode([
         "success" => false,
-        "message" => "Error de base de datos: " . $e->getMessage()
+        "message" => "Error de base de datos"
     ]);
 }

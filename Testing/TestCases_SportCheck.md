@@ -261,7 +261,7 @@ El objetivo es comprobar que las funcionalidades principales de la plataforma fu
 
 ## Observaciones
 
-Durante las pruebas del mapa muscular se detectó inicialmente un error de clave foránea al guardar un reporte de dolor. El problema estaba relacionado con la falta de actualización de la base de datos local, ya que la tabla `bodyzone` no contenía los identificadores necesarios. Tras importar la versión actualizada de `sportcheck_db.sql`, la funcionalidad se ejecutó correctamente.
+Durante las pruebas del mapa muscular se detectó inicialmente un error de clave foránea al guardar un reporte de dolor. El problema estaba relacionado con la falta de actualización de la base de datos local, ya que la tabla `bodyzone` no contenía los identificadores necesarios. Tras importar el esquema actualizado de la base de datos, la funcionalidad se ejecutó correctamente.
 
 También se comprobó que el historial del jugador refleja los datos introducidos durante las pruebas, incluyendo entrenamientos individuales y molestias musculares reportadas.
 

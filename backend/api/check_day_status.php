@@ -1,5 +1,6 @@
 <?php
 require_once "../config/database.php";
+require_once "helpers/auth.php";
 
 header("Content-Type: application/json");
 
@@ -8,7 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-$user_id = isset($_GET['user_id']) ? (int)$_GET['user_id'] : 0;
+$auth = require_auth($pdo);
+$user_id = require_self_id($auth, isset($_GET['user_id']) ? (int)$_GET['user_id'] : 0);
 $date = isset($_GET['date']) ? trim($_GET['date']) : '';
 
 if (!$user_id || !$date) {
@@ -49,6 +51,6 @@ try {
 
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(["success" => false, "error" => "Error al comprobar el estado del día: " . $e->getMessage()]);
+    echo json_encode(["success" => false, "error" => "Error al comprobar el estado del día"]);
 }
 ?>

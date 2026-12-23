@@ -135,7 +135,7 @@ function calculate_and_save_acwr_igr($user_id, $pdo) {
     } catch (PDOException $e) {
         return [
             "success" => false,
-            "message" => "Error de base de datos: " . $e->getMessage()
+            "message" => "Error de base de datos"
         ];
     }
 }

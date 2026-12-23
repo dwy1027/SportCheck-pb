@@ -1,63 +1,58 @@
-# ============================================
-# SportCheck - .gitignore
-# ============================================
-
-# === NODE (Frontend) ===
+# Node / frontend
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-
-# Build outputs
 dist/
 build/
 *.local
 
-# === PHP (Backend) ===
+# PHP
 vendor/
 composer.phar
-composer.lock
+.phpunit.result.cache
+phpunit.phar
 
-# === Entorno y Configuración ===
+# Environment
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
-
-# Configuración BD sensible (si creas versión local)
 backend/config/database.local.php
 
-# === IDEs ===
+# Uploaded profile photos (keep the default avatar)
+backend/uploads/profiles/*
+!backend/uploads/profiles/default_avatar.png
+!backend/uploads/profiles/.htaccess
+
+# IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-.DS_Store
 
-# === Logs ===
+# Logs and local databases
 *.log
 logs/
 *.sqlite
 
-# === Testing ===
+# Tests / coverage
 coverage/
 .nyc_output/
 
-# === Temporales ===
+# Temporary files
 tmp/
 temp/
 *.tmp
+.cache/
+.parcel-cache/
 
-# === Sistema Operativo ===
-Thumbs.db
-Desktop.ini
+# OS
 .DS_Store
 .AppleDouble
 .LSOverride
-
-# === Otros ===
-.cache/
-.parcel-cache/
+Thumbs.db
+Desktop.ini

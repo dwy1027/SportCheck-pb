@@ -5,8 +5,11 @@
 // Devuelve todos los entrenamientos individuales registrados por el jugador
 // ============================================================
 require_once '../config/database.php';
+require_once 'helpers/auth.php';
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 header('Content-Type: application/json; charset=utf-8');
+
+$auth = require_auth($pdo);
 
 function respond(int $code, array $body): void {
     http_response_code($code);
@@ -18,11 +21,8 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 switch ($method) {
     case 'GET':
-        $user_id = intval($_GET['user_id'] ?? 0);
+        $user_id = require_self_id($auth, intval($_GET['user_id'] ?? 0));
         $limit   = min(intval($_GET['limit'] ?? 50), 100);
-
-        if ($user_id === 0)
-            respond(400, ['success' => false, 'message' => 'Falta user_id']);
 
         try {
             $stmt = $pdo->prepare("
@@ -47,16 +47,16 @@ switch ($method) {
             respond(200, ['success' => true, 'data' => $rows]);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
+            respond(500, ['success' => false, 'message' => 'Error BD']);
         }
         break;
 
     case 'DELETE':
         $session_id = intval($_GET['session_id'] ?? 0);
-        $user_id    = intval($_GET['user_id']    ?? 0);
+        $user_id    = require_self_id($auth, intval($_GET['user_id'] ?? 0));
 
-        if ($session_id === 0 || $user_id === 0)
-            respond(400, ['success' => false, 'message' => 'Faltan session_id o user_id']);
+        if ($session_id === 0)
+            respond(400, ['success' => false, 'message' => 'Falta session_id']);
 
         try {
             $stmtType = $pdo->prepare("SELECT session_type FROM trainingsession WHERE session_id = :sid");
@@ -80,21 +80,21 @@ switch ($method) {
 
         } catch (\PDOException $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
-            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
+            respond(500, ['success' => false, 'message' => 'Error BD']);
         }
         break;
 
     case 'PUT':
         $data = json_decode(file_get_contents('php://input'), true);
         $session_id = intval($data['session_id'] ?? 0);
-        $user_id    = intval($data['user_id'] ?? 0);
+        $user_id    = require_self_id($auth, intval($data['user_id'] ?? 0));
         $rpe        = intval($data['rpe'] ?? 0);
         
         $date       = trim($data['date'] ?? '');
         $duration   = intval($data['duration_minutes'] ?? 0);
 
-        if ($session_id === 0 || $user_id === 0)
-            respond(400, ['success' => false, 'message' => 'Faltan session_id o user_id']);
+        if ($session_id === 0)
+            respond(400, ['success' => false, 'message' => 'Falta session_id']);
         if ($rpe < 1 || $rpe > 10)
             respond(400, ['success' => false, 'message' => 'RPE debe ser entre 1 y 10']);
 
@@ -130,7 +130,7 @@ switch ($method) {
 
         } catch (\PDOException $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
-            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
+            respond(500, ['success' => false, 'message' => 'Error BD']);
         }
         break;
 
