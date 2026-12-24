@@ -4,6 +4,7 @@
 // Tablas reales de sportcheck_db: `team` y `teammembership`
 // ============================================================
 require_once '../config/database.php';
+require_once 'helpers/auth.php';
 
 // Permitir DELETE además de los métodos ya declarados en database.php
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
@@ -15,6 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 header('Content-Type: application/json; charset=utf-8');
+
+$auth = require_auth($pdo);
 
 // ── Helper: respuesta rápida ─────────────────────────────────
 function respond(int $code, array $body): void {
@@ -45,11 +48,7 @@ switch ($method) {
     // Devuelve los equipos del entrenador con el nº de jugadores
     // ──────────────────────────────────────────────────────────
     case 'GET':
-        if (empty($_GET['coach_id'])) {
-            respond(400, ['success' => false, 'message' => 'Falta el parámetro: coach_id']);
-        }
-
-        $coach_id = intval($_GET['coach_id']);
+        $coach_id = require_coach_id($auth, intval($_GET['coach_id'] ?? 0));
 
         try {
             $stmt = $pdo->prepare("
@@ -71,7 +70,7 @@ switch ($method) {
             respond(200, ['success' => true, 'data' => $teams]);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
+            respond(500, ['success' => false, 'message' => 'Error BD']);
         }
         break;
 
@@ -84,10 +83,10 @@ switch ($method) {
         $data = json_decode(file_get_contents('php://input'), true);
 
         $name     = trim($data['name']      ?? '');
-        $coach_id = intval($data['coach_id'] ?? 0);
+        $coach_id = require_coach_id($auth, intval($data['coach_id'] ?? 0));
 
-        if (empty($name) || $coach_id === 0) {
-            respond(400, ['success' => false, 'message' => 'Faltan campos obligatorios: name, coach_id']);
+        if (empty($name)) {
+            respond(400, ['success' => false, 'message' => 'Falta el campo obligatorio: name']);
         }
 
         if (mb_strlen($name) > 100) {
@@ -122,7 +121,7 @@ switch ($method) {
             ]);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
+            respond(500, ['success' => false, 'message' => 'Error BD']);
         }
         break;
 
@@ -132,10 +131,10 @@ switch ($method) {
     // ──────────────────────────────────────────────────────────
     case 'DELETE':
         $id       = intval($_GET['id']       ?? 0);
-        $coach_id = intval($_GET['coach_id'] ?? 0);
+        $coach_id = require_coach_id($auth, intval($_GET['coach_id'] ?? 0));
 
-        if ($id === 0 || $coach_id === 0) {
-            respond(400, ['success' => false, 'message' => 'Faltan parámetros: id, coach_id']);
+        if ($id === 0) {
+            respond(400, ['success' => false, 'message' => 'Falta el parámetro: id']);
         }
 
         try {
@@ -157,7 +156,7 @@ switch ($method) {
             respond(200, ['success' => true, 'message' => 'Equipo eliminado correctamente.']);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
+            respond(500, ['success' => false, 'message' => 'Error BD']);
         }
         break;
 
@@ -169,11 +168,11 @@ switch ($method) {
     case 'PUT':
         $data     = json_decode(file_get_contents('php://input'), true);
         $id       = intval($data['id']       ?? 0);
-        $coach_id = intval($data['coach_id'] ?? 0);
+        $coach_id = require_coach_id($auth, intval($data['coach_id'] ?? 0));
         $name     = trim($data['name']       ?? '');
 
-        if ($id === 0 || $coach_id === 0 || empty($name))
-            respond(400, ['success' => false, 'message' => 'Faltan campos: id, coach_id, name']);
+        if ($id === 0 || empty($name))
+            respond(400, ['success' => false, 'message' => 'Faltan campos: id, name']);
 
         if (mb_strlen($name) > 100)
             respond(400, ['success' => false, 'message' => 'El nombre no puede superar los 100 caracteres']);
@@ -191,7 +190,7 @@ switch ($method) {
             respond(200, ['success' => true, 'message' => 'Nombre actualizado correctamente.', 'name' => $name]);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
+            respond(500, ['success' => false, 'message' => 'Error BD']);
         }
         break;
 

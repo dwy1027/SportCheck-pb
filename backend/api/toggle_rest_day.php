@@ -1,5 +1,6 @@
 <?php
 require_once "../config/database.php";
+require_once "helpers/auth.php";
 
 header("Content-Type: application/json");
 
@@ -8,8 +9,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+$auth = require_auth($pdo);
 $data = json_decode(file_get_contents("php://input"), true);
-$user_id = isset($data['userId']) ? (int)$data['userId'] : 0;
+$user_id = require_self_id($auth, isset($data['userId']) ? (int)$data['userId'] : 0);
 $date = isset($data['date']) ? trim($data['date']) : '';
 $action = isset($data['action']) ? trim($data['action']) : ''; // 'mark' or 'unmark'
 
@@ -76,6 +78,6 @@ try {
         $pdo->rollBack();
     }
     http_response_code(500);
-    echo json_encode(["success" => false, "error" => "Error interno: " . $e->getMessage()]);
+    echo json_encode(["success" => false, "error" => "Error interno"]);
 }
 ?>

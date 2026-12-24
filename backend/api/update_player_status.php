@@ -1,31 +1,27 @@
 <?php
 header("Content-Type: application/json");
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
 
-// Preflight CORS
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit;
 }
 
 require_once "../config/database.php";
-// database.php crea $pdo (PDO), NO $conn (MySQLi)
+require_once "helpers/auth.php";
 
-// ── Leer body JSON ──────────────────────────────────────────────────────────
+$auth = require_auth($pdo);
 $data = json_decode(file_get_contents("php://input"), true);
 
-if (!isset($data["user_id"]) || !isset($data["status"])) {
+if (!isset($data["status"])) {
     http_response_code(400);
     echo json_encode([
         "success" => false,
-        "message" => "Faltan datos: user_id o status"
+        "message" => "Faltan datos: status"
     ]);
     exit;
 }
 
-$user_id = intval($data["user_id"]);
+$user_id = require_self_or_coach_of_player($pdo, $auth, intval($data["user_id"] ?? 0));
 $status  = trim($data["status"]);
 
 // ── Validar user_id ─────────────────────────────────────────────────────────
@@ -86,7 +82,7 @@ try {
     http_response_code(500);
     echo json_encode([
         "success" => false,
-        "message" => "Error de base de datos: " . $e->getMessage()
+        "message" => "Error de base de datos"
     ]);
 }
 ?>

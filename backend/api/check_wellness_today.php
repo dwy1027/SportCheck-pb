@@ -1,5 +1,6 @@
 <?php
 require_once "../config/database.php";
+require_once "helpers/auth.php";
 
 header("Content-Type: application/json");
 
@@ -8,13 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-$user_id = $_GET['user_id'] ?? null;
-
-if (!$user_id) {
-    http_response_code(400);
-    echo json_encode(["error" => "Falta user_id"]);
-    exit;
-}
+$auth = require_auth($pdo);
+$user_id = require_self_id($auth, (int)($_GET['user_id'] ?? 0));
 
 $date = date('Y-m-d');
 
@@ -35,5 +31,5 @@ try {
 }
 catch (\PDOException $e) {
     http_response_code(500);
-    echo json_encode(["error" => $e->getMessage()]);
+    echo json_encode(["error" => "Error del servidor"]);
 }

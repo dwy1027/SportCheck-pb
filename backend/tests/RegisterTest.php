@@ -22,7 +22,7 @@ class RegisterTest extends BaseApiTestHelper
     {
         $payload = [
             'name' => 'Usuario Existente',
-            'email' => '1707058@uab.cat',
+            'email' => 'existing.player@example.com',
             'password' => 'NoImporta123',
             'roles' => ['player']
         ];
