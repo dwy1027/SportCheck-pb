@@ -1,12 +1,23 @@
 <?php
 header("Content-Type: application/json");
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: GET");
+header("Access-Control-Allow-Headers: Content-Type");
 
 require_once "../config/database.php";
 require_once "helpers/calculate_helper.php";
-require_once "helpers/auth.php";
 
-$auth = require_auth($pdo);
-$user_id = require_self_or_coach_of_player($pdo, $auth, intval($_GET["user_id"] ?? 0));
+
+if (!isset($_GET["user_id"])) {
+    http_response_code(400);
+    echo json_encode([
+        "success" => false,
+        "message" => "Falta el parámetro: user_id"
+    ]);
+    exit;
+}
+
+$user_id = intval($_GET["user_id"]);
 
 try {
     // Recalcular ACWR y IGR al consultar el estado
@@ -67,7 +78,7 @@ try {
     http_response_code(500);
     echo json_encode([
         "success" => false,
-        "message" => "Error de base de datos"
+        "message" => "Error de base de datos: " . $e->getMessage()
     ]);
 }
 ?>

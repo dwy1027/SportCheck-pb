@@ -1,129 +1,335 @@
-# SportCheck
+# SportCheck - Plataforma de Prevención de Lesiones Deportivas
 
-SportCheck is a web app for amateur sports clubs. Players log daily wellness, training load, and muscle pain. Coaches manage teams, review player status, and receive alerts.
+<div align="center">
+  <img src="frontend/public/logo.png" alt="SportCheck Logo" width="200"/>
+  
+  **Prevención de lesiones basada en ciencia para clubes amateurs**
+  
+</div>
 
-## English summary
+---
 
-This repository contains a React frontend and a PHP/MySQL backend. The original project README and meeting notes were written in Spanish and Catalan. The sections below describe the current code, how to run it, and what is unfinished.
+## 📋 Tabla de Contenidos
 
-The app supports registration and login, player wellness and training logs, a muscle map with recommendations, team membership, coach dashboards, ACWR/injury-risk calculations, and alerts. Protected API endpoints now require the login token.
+- [Sobre el Proyecto](#sobre-el-proyecto)
+- [Stack Tecnológico](#stack-tecnológico)
+- [Instalación y Setup](#instalación-y-setup)
+- [Estructura del Proyecto](#estructura-del-proyecto)
+- [Desarrollo](#desarrollo)
+- [Testing](#testing)
+- [Equipo](#equipo)
 
-This is an academic team project from *Laboratori Integrat del Software (LIS)*. It is not a finished production service.
+---
 
-## What the project does
+## 🎯 Sobre el Proyecto
 
-- Player accounts can record daily wellness (sleep, fatigue, muscle soreness, mood).
-- Players can log individual training sessions and mark rest days.
-- A muscle map stores pain reports and shows prevention recommendations by body zone.
-- Coaches can create teams, add players, schedule collective sessions, and inspect player history.
-- The backend calculates ACWR and a risk indicator from workload and wellness data, then creates alerts.
+SportCheck es una plataforma web que ayuda a clubes deportivos amateurs a **prevenir lesiones** mediante:
 
-## Tech stack
+- 📊 Cálculo del **Índice Global de Riesgo (IGR)** multifactorial
+- 💪 Registro diario de **wellness** (sueño, fatiga, dolor, ánimo)
+- 📈 Método científico **ACWR** (Acute:Chronic Workload Ratio)
+- 🦵 Sistema de **recomendaciones preventivas** por zona muscular
+- ⚠️ **Alertas automáticas** para entrenadores
+- 📱 Diseño **responsive** (móvil first)
 
-**Frontend**
-- React 19
-- React Router 7
-- Create React App (`react-scripts`)
-- Chart.js
+**Contexto académico:** Proyecto de la asignatura *Laboratori Integrat del Software (LIS)*, curso 2024-2025.
 
-**Backend**
-- PHP 8 with PDO
-- MySQL / MariaDB
+---
 
-The frontend talks to `http://localhost/SportCheck/backend/api`. Adjust that base URL if your local Apache alias is different.
-
-## Setup
-
-### Prerequisites
-
-- Node.js 18+
-- PHP 8+
-- MySQL 8+ or MariaDB
-- Apache or another PHP-capable local server (XAMPP is the setup the original project used)
-
-### Database
-
-```bash
-mysql -u root -p < db/schema.sql
-mysql -u root -p < db/seed.sql
-```
-
-`db/schema.sql` creates the tables used by the current PHP API. `db/seed.sql` inserts fictional demo accounts:
-
-| Email | Password | Role |
-|-------|----------|------|
-| `player@example.com` | `DemoPass1!` | player |
-| `coach@example.com` | `DemoPass1!` | coach |
-| `dual@example.com` | `DemoPass1!` | player and coach |
-
-Demo team access code: `DEMO01`.
-
-### Backend
-
-Default connection settings in `backend/config/database.php` are:
-
-- host: `localhost`
-- database: `sportcheck_db`
-- user: `root`
-- password: empty
-
-Override them with `SPORTCHECK_DB_HOST`, `SPORTCHECK_DB_NAME`, `SPORTCHECK_DB_USER`, and `SPORTCHECK_DB_PASSWORD` if needed.
-
-Place the repository so the API is reachable at `/SportCheck/backend/api`, matching the frontend URLs. On Apache, `backend/.htaccess` forwards the `Authorization` header to PHP.
+## 🛠️ Stack Tecnológico
 
 ### Frontend
+- **React 18.2** - Framework UI
+- **React Router 6** - Routing SPA
+- **Chart.js** - Gráficos interactivos
+- **Tailwind CSS** - Estilos utility-first
+- **Vite** - Build tool
 
+### Backend
+- **PHP 8.0+** - Lenguaje servidor
+- **MySQL 8.0** - Base de datos relacional
+- **mysqli** - Driver nativo PHP-MySQL
+
+### Herramientas
+- **XAMPP** - Entorno desarrollo local
+- **Git/GitHub** - Control versiones
+- **Jira** - Gestión proyecto Scrum
+- **Postman** - Testing API
+
+---
+
+## 🚀 Instalación y Setup
+
+### Prerrequisitos
+```bash
+# Verificar versiones
+node --version   # >= 18.0.0
+npm --version    # >= 9.0.0
+php --version    # >= 8.0.0
+mysql --version  # >= 8.0.0
+```
+
+### 1. Clonar el Repositorio
+```bash
+git clone https://github.com/tu-usuario/sportcheck.git
+cd sportcheck
+```
+
+### 2. Setup Backend (PHP + MySQL)
+
+#### A) Instalar XAMPP (si no lo tienes)
+
+**Windows:**
+- Descargar desde [https://www.apachefriends.org](https://www.apachefriends.org)
+- Instalar en `C:\xampp`
+- Iniciar Apache y MySQL desde el panel de control
+
+**macOS:**
+```bash
+brew install --cask xampp
+```
+
+**Linux:**
+```bash
+# Descargar desde la web oficial
+sudo chmod 755 xampp-linux-*-installer.run
+sudo ./xampp-linux-*-installer.run
+```
+
+#### B) Crear Base de Datos
+
+1. Abrir phpMyAdmin: `http://localhost/phpmyadmin`
+2. Crear nueva base de datos:
+   - Nombre: `sportcheck_db`
+   - Cotejamiento: `utf8mb4_unicode_ci`
+3. Importar schema:
+   - Seleccionar `sportcheck_db`
+   - Ir a pestaña **Importar**
+   - Seleccionar archivo `db/schema.sql`
+   - Clic en **Continuar**
+
+**Alternativa (línea de comandos):**
+```bash
+# Windows
+cd C:\xampp\mysql\bin
+mysql -u root -p
+
+# macOS/Linux
+mysql -u root -p
+
+# Dentro de MySQL
+CREATE DATABASE sportcheck_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sportcheck_db;
+SOURCE /ruta/al/proyecto/sportcheck/db/schema.sql;
+```
+
+#### C) Configurar Conexión BD
+
+El archivo `backend/config/database.php` ya está configurado con valores por defecto:
+```php
+$host = "localhost";
+$user = "root";
+$password = "";  // Vacío en XAMPP por defecto
+$database = "sportcheck_db";
+```
+
+**⚠️ Si tu MySQL tiene contraseña:** Edita `backend/config/database.php`
+
+#### D) Verificar Conexión
+```bash
+# Navegar a:
+http://localhost/sportcheck/backend/api/test.php
+
+# Deberías ver:
+{"message":"Conexión con la base de datos OK"}
+```
+
+### 3. Setup Frontend (React)
 ```bash
 cd frontend
 npm install
 npm start
 ```
 
-The React app opens at `http://localhost:3000`. After login, API requests send `Authorization: Bearer <token>`.
+La aplicación se abrirá en `http://localhost:3000`
 
-## Project layout
+---
 
+## 📁 Estructura del Proyecto
 ```
-backend/api/          PHP endpoints
-backend/config/       Database connection and CORS
-backend/tests/        Manual PHPUnit-style API scripts
-backend/uploads/      Default avatar only
-frontend/             React app
-db/schema.sql         Current schema and reference data
-db/seed.sql           Fictional demo users and one team
-Minutes/              Meeting notes from the academic project
-Testing/              Manual test notes
+sportcheck/
+├── backend/                    # Servidor PHP
+│   ├── api/                   # Endpoints REST
+│   │   ├── test.php          # Test conexión BD
+│   │   ├── login.php         # Autenticación
+│   │   ├── register.php      # Registro usuarios
+│   │   ├── wellness.php      # CRUD wellness
+│   │   └── ...
+│   ├── classes/               # Lógica negocio (POO)
+│   │   ├── Database.php
+│   │   ├── User.php
+│   │   ├── IGRCalculator.php
+│   │   └── ...
+│   ├── config/                # Configuración
+│   │   └── database.php      # Conexión MySQL
+│   ├── middleware/            # Seguridad
+│   │   └── auth.php
+│   └── utils/
+│
+├── frontend/                   # Cliente React
+│   ├── public/                # Archivos estáticos
+│   │   ├── index.html
+│   │   ├── logo.png
+│   │   └── manifest.json
+│   ├── src/
+│   │   ├── components/        # Componentes React
+│   │   ├── pages/             # Páginas/Vistas
+│   │   ├── services/          # API client
+│   │   ├── context/           # Context API
+│   │   ├── App.js
+│   │   └── index.js
+│   ├── package.json
+│   └── package-lock.json
+│
+├── db/                         # Base de datos
+│   ├── schema.sql             # Estructura tablas
+│   └── seed.sql               # Datos de prueba
+│
+├── docs/                       # Documentación
+│   ├── api.md                 # Endpoints documentados
+│   ├── decisiones-arquitectura.md
+│   └── manual-usuario.pdf
+│
+├── .gitignore
+└── README.md
 ```
 
-## API authentication
+---
 
-`login.php` and `register.php` are public. Other endpoints require a valid `api_token` from login, sent as `Authorization: Bearer <token>`.
+## 💻 Desarrollo
 
-The API uses the authenticated user instead of trusting a client-supplied `user_id` or `coach_id`. Coaches can read player data only for players on their own teams. Profile updates cannot assign the `admin` role. Profile photo uploads accept JPEG, PNG, WEBP, or GIF files up to 2 MB.
+### Workflow Git
 
-## Testing
+**Ramas:**
+- `main` - Código estable (producción)
+- `develop` - Desarrollo activo
+- `feature/nombre-funcionalidad` - Nuevas características
+- `bugfix/nombre-bug` - Correcciones
 
-`backend/tests` contains PHP scripts written in PHPUnit style. The repository does not include Composer, `phpunit.xml`, or CI, so those scripts are not a one-command test suite.
+**Proceso:**
+```bash
+# 1. Crear rama desde develop
+git checkout develop
+git pull origin develop
+git checkout -b feature/login-component
 
-Frontend tests, if you want to run the Create React App runner:
+# 2. Hacer commits
+git add .
+git commit -m "feat: implementar componente Login"
 
+# 3. Push y crear Pull Request
+git push origin feature/login-component
+
+# 4. Code review en GitHub
+# 5. Merge a develop (aprobar PR)
+# 6. Borrar rama feature
+```
+
+**Convención de commits:**
+```
+feat: Nueva funcionalidad
+fix: Corrección bug
+docs: Documentación
+style: Formato código
+refactor: Refactorización
+test: Añadir tests
+chore: Tareas mantenimiento
+```
+
+### Endpoints API Disponibles
+
+**Base URL:** `http://localhost/sportcheck/backend/api`
+
+| Método | Endpoint | Descripción | Estado |
+|--------|----------|-------------|--------|
+| GET | `/test.php` | Test conexión BD | ✅ |
+| POST | `/register.php` | Registrar usuario | 🚧 Sprint 1 |
+| POST | `/login.php` | Login | 🚧 Sprint 1 |
+| POST | `/logout.php` | Logout | 🚧 Sprint 1 |
+| POST | `/wellness.php` | Guardar wellness | 🚧 Sprint 2 |
+| GET | `/wellness.php?player_id=X` | Obtener wellness | 🚧 Sprint 2 |
+| POST | `/workload.php` | Registrar entrenamiento | 🚧 Sprint 2 |
+| GET | `/igr/:playerId` | Calcular IGR | 🚧 Sprint 2 |
+
+**Documentación completa:** Ver `docs/api.md`
+
+### Testing Local
+
+**Backend:**
+```bash
+# Probar endpoint con Postman o curl
+curl http://localhost/sportcheck/backend/api/test.php
+```
+
+**Frontend:**
 ```bash
 cd frontend
 npm test
 ```
 
-## Current status
+---
 
-Working pieces in this tree include registration, login, wellness, training logs, teams, the muscle map, history views, and alerts.
+## 🧪 Testing
 
-Unfinished or limited parts:
+### Testing Manual
 
-- There is no logout API; the frontend clears local session data.
-- Backend tests are not wired to PHPUnit or CI.
-- IGR/ACWR needs enough recorded history before the UI treats the score as complete.
-- CORS is limited to the local React origin `http://localhost:3000`.
-- Meeting notes in `Minutes/` are historical academic records, not product documentation.
+**Checklist Sprint 1:**
+- [ ] Usuario puede registrarse
+- [ ] Usuario puede hacer login
+- [ ] Usuario ve "Bienvenido, [Nombre]"
+- [ ] Usuario puede hacer logout
+- [ ] Sesión persiste al recargar página
 
-## License
+### Testing con Postman
 
-This is a team academic project. No open-source license is added here.
+Colección disponible en: `docs/postman-collection.json`
+
+**Importar colección:**
+1. Abrir Postman
+2. File → Import
+3. Seleccionar `docs/postman-collection.json`
+
+---
+
+## 👥 Equipo
+
+| Nombre | Rol | Responsabilidades |
+|--------|-----|-------------------|
+| **Iván López** | Scrum Master / PO | Gestión Jira, Backend, Documentación |
+| **Sergi Ruiz** | Co-Líder Técnico | Arquitectura, Full-Stack, Autenticación |
+| **Xavier Valero** | Backend Specialist | Endpoints API, Clases PHP, BD |
+| **Pau Lage** | Full-Stack | Formularios React, Endpoints, Testing |
+| **Jordi Viera** | Frontend Lead | UI/UX, Chart.js, SVG Cuerpo, Responsive |
+| **Wenyu Dong** | Full-Stack Developer | Componentes React, CRUD Backend |
+
+**Metodología:** Scrum (6 sprints × 2 semanas)
+
+
+---
+
+## 📄 Licencia
+
+Este proyecto es académico (asignatura LIS). Todos los derechos reservados al equipo.
+
+---
+
+## 🙏 Agradecimientos
+
+- Profesores de LIS por la guía y recursos
+- Documentación oficial de React y PHP
+
+---
+
+**Estado actual:** 🚧 Sprint 1 en progreso
+
+**Última actualización:** Marzo 2025

@@ -1,6 +1,5 @@
 <?php
 require_once "../config/database.php";
-require_once "helpers/auth.php";
 
 header("Content-Type: application/json");
 
@@ -9,7 +8,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-$auth = require_auth($pdo);
 $data = json_decode(file_get_contents("php://input"), true);
 
 if (!isset($pdo)) {
@@ -18,9 +16,9 @@ if (!isset($pdo)) {
     exit;
 }
 
-if (!is_array($data)) {
+if (!isset($data['userId'])) {
     http_response_code(400);
-    echo json_encode(["success" => false, "error" => "Datos no recibidos"]);
+    echo json_encode(["success" => false, "error" => "Falta el ID del jugador (userId)"]);
     exit;
 }
 
@@ -30,7 +28,7 @@ if (!isset($data['bodyZoneId'])) {
     exit;
 }
 
-$user_id = require_self_id($auth, (int)($data['userId'] ?? 0));
+$user_id = (int)$data['userId'];
 $body_zone_id = (int)$data['bodyZoneId'];
 
 try {
@@ -79,7 +77,7 @@ try {
     http_response_code(500);
     echo json_encode([
         "success" => false,
-        "error" => "Error en la base de datos"
+        "error" => "Error en la base de datos: " . $e->getMessage()
     ]);
 }
 ?>
