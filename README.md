@@ -356,4 +356,15 @@ SportCheck is a web app for amateur sports clubs. Players and coaches register a
 7. In the `frontend` directory, run `npm install` and then `npm start`.
 8. Open `http://localhost:3000`.
 
+### Team and contributions
+
+This was an academic team project for the course Laboratori Integrat del Software (LIS), 2024-2025. The team used Scrum.
+
+- Iván López, Scrum Master / Product Owner: Jira management, backend, documentation
+- Sergi Ruiz, Co-Technical Lead: architecture, full-stack, authentication
+- Xavier Valero, Backend Specialist: API endpoints, PHP classes, database
+- Pau Lage, Full-Stack: React forms, endpoints, testing
+- Jordi Viera, Frontend Lead: UI/UX, Chart.js, SVG body map, responsive design
+- Wenyu Dong, Full-Stack Developer: React components, backend CRUD
+
 This section was added after the course by dwy1027. The original team project content is unchanged.
