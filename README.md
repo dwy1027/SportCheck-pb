@@ -333,3 +333,38 @@ Este proyecto es académico (asignatura LIS). Todos los derechos reservados al e
 **Estado actual:** 🚧 Sprint 1 en progreso
 
 **Última actualización:** Marzo 2025
+
+## Notes added later by dwy1027
+
+SportCheck is a web app for amateur sports clubs. Players and coaches register and log in. Players fill in a daily wellness form (sleep, fatigue, muscle pain, and mood), record training, report pain on a muscle map, and view history and charts. The backend calculates ACWR from recent training load and an injury-risk score (IGR) from ACWR and wellness. Coaches manage teams and sessions, review player status, and see alerts.
+
+### Tech Stack
+
+- Frontend: React 19 with Create React App (`react-scripts`), React Router, Chart.js (`react-chartjs-2` and `chartjs-plugin-zoom`), and CSS
+- Backend: PHP REST endpoints that use PDO
+- Database: MySQL or MariaDB database named `sportcheck_db`; the matching phpMyAdmin dump is `db/sportcheck_db.sql`
+- Local PHP config in `backend/config/database.php` uses host `localhost`, user `root`, an empty password, and database `sportcheck_db`, and its comments refer to XAMPP
+
+### How to run locally
+
+1. Install PHP, Apache, and MySQL or MariaDB. The database config comments assume XAMPP.
+2. Create an empty database named `sportcheck_db`.
+3. Import `db/sportcheck_db.sql` into `sportcheck_db`. That dump creates the tables; it does not create the database.
+4. Place this repository in the web server document root as `SportCheck`. The frontend calls `http://localhost/SportCheck/backend/api/`.
+5. If your database login is not the default above, edit `backend/config/database.php`.
+6. Start Apache and MySQL or MariaDB.
+7. In the `frontend` directory, run `npm install` and then `npm start`.
+8. Open `http://localhost:3000`.
+
+### Team and contributions
+
+This was an academic team project for the course Laboratori Integrat del Software (LIS), 2024-2025. The team used Scrum.
+
+- Iván López, Scrum Master / Product Owner: Jira management, backend, documentation
+- Sergi Ruiz, Co-Technical Lead: architecture, full-stack, authentication
+- Xavier Valero, Backend Specialist: API endpoints, PHP classes, database
+- Pau Lage, Full-Stack: React forms, endpoints, testing
+- Jordi Viera, Frontend Lead: UI/UX, Chart.js, SVG body map, responsive design
+- Wenyu Dong, Full-Stack Developer: React components, backend CRUD
+
+This section was added after the course by dwy1027. The original team project content is unchanged.
