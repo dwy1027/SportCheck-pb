@@ -6,11 +6,8 @@
 // del jugador y la media del equipo para comparar
 // ============================================================
 require_once '../config/database.php';
-require_once 'helpers/auth.php';
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 header('Content-Type: application/json; charset=utf-8');
-
-$auth = require_auth($pdo);
 
 function respond(int $code, array $body): void {
     http_response_code($code);
@@ -21,11 +18,11 @@ function respond(int $code, array $body): void {
 if ($_SERVER['REQUEST_METHOD'] !== 'GET')
     respond(405, ['success' => false, 'message' => 'Método no permitido']);
 
-$user_id = require_self_id($auth, intval($_GET['user_id'] ?? 0));
+$user_id = intval($_GET['user_id'] ?? 0);
 $team_id = intval($_GET['team_id'] ?? 0);
 
-if ($team_id === 0)
-    respond(400, ['success' => false, 'message' => 'Falta team_id']);
+if ($user_id === 0 || $team_id === 0)
+    respond(400, ['success' => false, 'message' => 'Faltan user_id y team_id']);
 
 try {
     // ── Sesiones donde participó el jugador en este equipo ────
@@ -82,6 +79,6 @@ try {
     ]);
 
 } catch (\PDOException $e) {
-    respond(500, ['success' => false, 'message' => 'Error BD']);
+    respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
 }
 ?>

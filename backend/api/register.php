@@ -113,6 +113,6 @@ try {
     // En caso de que algo explote (BD caída, sintaxis mal), revertimos todo (Rollback)
     $pdo->rollBack();
     http_response_code(500); // 500 Internal Server Error
-    echo json_encode(["success" => false, "message" => "Error del servidor"]);
+    echo json_encode(["success" => false, "message" => "Error del servidor: " . $e->getMessage()]);
 }
 ?>

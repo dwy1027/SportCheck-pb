@@ -8,7 +8,6 @@
 
 require_once '../config/database.php';
 require_once 'helpers/calculate_helper.php';
-require_once 'helpers/auth.php';
 
 header("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
@@ -25,8 +24,6 @@ function respond(int $code, array $body): void
     echo json_encode($body, JSON_UNESCAPED_UNICODE);
     exit;
 }
-
-$auth = require_auth($pdo);
 
 // Mapeja injury_risk (text) → color del semàfor IGR
 function riskToIgr($risk): string
@@ -59,7 +56,6 @@ switch ($method) {
         if ($team_id === 0) {
             respond(400, ['success' => false, 'message' => 'Falta team_id']);
         }
-        require_coach_owns_team($pdo, $auth, $team_id);
 
         try {
             // Recalcular ACWR/IGR de todos los jugadores del equipo
@@ -107,7 +103,7 @@ switch ($method) {
             respond(200, ['success' => true, 'data' => $players]);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD']);
+            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
         }
         break;
 
@@ -116,11 +112,11 @@ switch ($method) {
         $data = json_decode(file_get_contents("php://input"), true);
 
         $team_id  = intval($data['team_id'] ?? 0);
-        $coach_id = require_coach_id($auth, intval($data['coach_id'] ?? 0));
+        $coach_id = intval($data['coach_id'] ?? 0);
         $email    = strtolower(trim($data['email'] ?? ''));
 
-        if ($team_id === 0 || empty($email)) {
-            respond(400, ['success' => false, 'message' => 'Faltan team_id o email']);
+        if ($team_id === 0 || $coach_id === 0 || empty($email)) {
+            respond(400, ['success' => false, 'message' => 'Faltan team_id, coach_id o email']);
         }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -218,7 +214,7 @@ switch ($method) {
             ]);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD']);
+            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
         }
         break;
 
@@ -230,7 +226,6 @@ switch ($method) {
         if ($team_id === 0 || $player_id === 0) {
             respond(400, ['success' => false, 'message' => 'Faltan team_id y player_id']);
         }
-        require_coach_owns_team($pdo, $auth, $team_id);
 
         try {
             $stmt = $pdo->prepare("
@@ -249,7 +244,7 @@ switch ($method) {
             respond(200, ['success' => true, 'message' => 'Jugador eliminado del equipo']);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD']);
+            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
         }
         break;
 

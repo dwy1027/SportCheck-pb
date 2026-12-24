@@ -18,7 +18,7 @@ const Profile = () => {
   const storedUser = storedUserStr ? JSON.parse(storedUserStr) : null;
 
   const username = storedUser?.name || localStorage.getItem("username") || "Joan Perez";
-  const userEmail = storedUser?.email || "";
+  const userEmail = storedUser?.email || "joanpepet@gmail.com";
   const baseRoles = storedUser?.roles || [localStorage.getItem("userRole") || 'player'];
 
   // Estados

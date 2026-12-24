@@ -1,18 +1,21 @@
 <?php
 require_once '../config/database.php';
-require_once 'helpers/auth.php';
 header('Content-Type: application/json; charset=utf-8');
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: GET, OPTIONS");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit;
 }
 
-$auth = require_auth($pdo);
-$user_id = require_self_id($auth, intval($_GET['user_id'] ?? 0));
+$user_id = intval($_GET['user_id'] ?? 0);
 $role = $_GET['role'] ?? 'player'; // 'player' or 'coach'
-if ($role === 'coach') {
-    require_role($auth, 'coach');
+
+if ($user_id === 0) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Falta user_id']);
+    exit;
 }
 
 try {
@@ -46,6 +49,6 @@ try {
 
 } catch (\PDOException $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Error BD']);
+    echo json_encode(['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
 }
 ?>

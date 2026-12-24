@@ -20,7 +20,7 @@ class LoginTest extends BaseApiTestHelper
     public function testLoginReturnsUnauthorizedWithInvalidCredentials()
     {
         $payload = [
-            'email' => 'missing.user@example.com',
+            'email' => '1707058@uab.cat',
             'password' => 'invalid-password'
         ];
 

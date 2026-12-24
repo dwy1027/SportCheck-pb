@@ -70,7 +70,7 @@ La sección de alertas se ha comprobado desde el menú lateral del entrenador y 
 
 Durante las pruebas del mapa muscular se detectó inicialmente un error de clave foránea al guardar un reporte de dolor. El problema estaba relacionado con la falta de actualización de la base de datos local, ya que la tabla `bodyzone` no contenía los identificadores necesarios.
 
-Tras importar el esquema actualizado de la base de datos, la funcionalidad se ejecutó correctamente. A partir de ese momento se pudieron guardar molestias musculares, visualizar recomendaciones asociadas a la zona seleccionada y consultar posteriormente el historial de molestias reportadas.
+Tras importar la versión actualizada de `db/sportcheck_db.sql`, la funcionalidad se ejecutó correctamente. A partir de ese momento se pudieron guardar molestias musculares, visualizar recomendaciones asociadas a la zona seleccionada y consultar posteriormente el historial de molestias reportadas.
 
 ---
 

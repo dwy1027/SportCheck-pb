@@ -6,12 +6,8 @@
 // ============================================================
 require_once '../config/database.php';
 require_once 'helpers/calculate_helper.php';
-require_once 'helpers/auth.php';
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 header('Content-Type: application/json; charset=utf-8');
-
-$auth = require_auth($pdo);
-require_role($auth, 'coach');
 
 function respond(int $code, array $body): void {
     http_response_code($code);
@@ -39,12 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET')
 $player_id = intval($_GET['player_id'] ?? 0);
 $team_id   = intval($_GET['team_id']   ?? 0);
 if ($player_id === 0) respond(400, ['success' => false, 'message' => 'Falta player_id']);
-if (!coach_can_access_player($pdo, (int)$auth['user_id'], $player_id)) {
-    respond(403, ['success' => false, 'message' => 'No tienes permiso para consultar este jugador']);
-}
-if ($team_id > 0) {
-    require_coach_owns_team($pdo, $auth, $team_id);
-}
 
 try {
     // Recalcular ACWR e IGR al consultar el detall
@@ -143,6 +133,6 @@ try {
     ]);
 
 } catch (\PDOException $e) {
-    respond(500, ['success' => false, 'message' => 'Error BD']);
+    respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
 }
 ?>

@@ -448,7 +448,7 @@ function AddPlayerModal({ teamId, coachId, onClose, onAdded }) {
               type="email"
               autoFocus
               className="training-input"
-              placeholder="jugador@example.com"
+              placeholder="jugador@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />

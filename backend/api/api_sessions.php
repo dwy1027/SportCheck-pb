@@ -7,12 +7,9 @@
 // DELETE ?session_id=X&coach_id=Y → Elimina una sessió
 // ============================================================
 require_once '../config/database.php';
-require_once 'helpers/auth.php';
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 header('Content-Type: application/json; charset=utf-8');
-
-$auth = require_auth($pdo);
 
 function respond(int $code, array $body): void {
     http_response_code($code);
@@ -55,23 +52,6 @@ switch ($method) {
                     respond(404, ['success' => false, 'message' => 'Sesión no encontrada']);
                 }
 
-                $ownerStmt = $pdo->prepare("SELECT team_id, created_by FROM trainingsession WHERE session_id = ? LIMIT 1");
-                $ownerStmt->execute([$session_id]);
-                $owner = $ownerStmt->fetch();
-                $teamIdForSession = (int)($owner['team_id'] ?? 0);
-                $createdBy = (int)($owner['created_by'] ?? 0);
-                $isCoachOwner = in_array('coach', $auth['roles'], true) && $createdBy === (int)$auth['user_id'];
-                $isTeamMember = false;
-                if ($teamIdForSession > 0) {
-                    $memberStmt = $pdo->prepare("SELECT 1 FROM teammembership WHERE team_id = ? AND user_id = ? LIMIT 1");
-                    $memberStmt->execute([$teamIdForSession, (int)$auth['user_id']]);
-                    $isTeamMember = (bool)$memberStmt->fetchColumn();
-                    $isCoachOwner = $isCoachOwner || coach_owns_team($pdo, (int)$auth['user_id'], $teamIdForSession);
-                }
-                if (!$isCoachOwner && !$isTeamMember) {
-                    respond(403, ['success' => false, 'message' => 'No tienes permiso para ver esta sesión']);
-                }
-
                 // Obtener IDs de jugadores asignados a esta sesión
                 $playersStmt = $pdo->prepare("
                     SELECT user_id
@@ -87,13 +67,12 @@ switch ($method) {
                     'player_ids' => array_map('intval', $player_ids)
                 ]);
             } catch (\PDOException $e) {
-                respond(500, ['success' => false, 'message' => 'Error BD']);
+                respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
             }
         }
 
         $team_id = intval($_GET['team_id'] ?? 0);
         if ($team_id === 0) respond(400, ['success' => false, 'message' => 'Falta team_id o session_id']);
-        require_coach_owns_team($pdo, $auth, $team_id);
 
         try {
             $stmt = $pdo->prepare("
@@ -121,7 +100,7 @@ switch ($method) {
             respond(200, ['success' => true, 'data' => $stmt->fetchAll()]);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD']);
+            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
         }
         break;
 
@@ -131,16 +110,15 @@ switch ($method) {
         $data = json_decode(file_get_contents('php://input'), true);
 
         $team_id          = intval($data['team_id']          ?? 0);
-        $coach_id         = require_coach_id($auth, intval($data['coach_id'] ?? 0));
+        $coach_id         = intval($data['coach_id']         ?? 0);
         $date             = trim($data['date']               ?? '');
         $duration_minutes = intval($data['duration_minutes'] ?? 0);
         $estimated_rpe    = intval($data['estimated_rpe']    ?? 5);
         $player_ids       = isset($data['player_ids']) && is_array($data['player_ids']) ? $data['player_ids'] : null;
 
         // Validación
-        if ($team_id === 0)
-            respond(400, ['success' => false, 'message' => 'Falta team_id']);
-        require_coach_owns_team($pdo, $auth, $team_id);
+        if ($team_id === 0 || $coach_id === 0)
+            respond(400, ['success' => false, 'message' => 'Faltan team_id o coach_id']);
         if (empty($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date))
             respond(400, ['success' => false, 'message' => 'Fecha inválida (formato YYYY-MM-DD)']);
         if ($duration_minutes < 1 || $duration_minutes > 300)
@@ -204,7 +182,7 @@ switch ($method) {
             ]);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD']);
+            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
         }
         break;
 
@@ -213,14 +191,14 @@ switch ($method) {
     case 'PUT':
         $data             = json_decode(file_get_contents('php://input'), true);
         $session_id       = intval($data['session_id']       ?? 0);
-        $coach_id         = require_coach_id($auth, intval($data['coach_id'] ?? 0));
+        $coach_id         = intval($data['coach_id']         ?? 0);
         $date             = trim($data['date']               ?? '');
         $duration_minutes = intval($data['duration_minutes'] ?? 0);
         $estimated_rpe    = intval($data['estimated_rpe']    ?? 5);
         $player_ids       = isset($data['player_ids']) && is_array($data['player_ids']) ? $data['player_ids'] : null;
 
-        if ($session_id === 0)
-            respond(400, ['success' => false, 'message' => 'Falta session_id']);
+        if ($session_id === 0 || $coach_id === 0)
+            respond(400, ['success' => false, 'message' => 'Faltan session_id o coach_id']);
         if (empty($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date))
             respond(400, ['success' => false, 'message' => 'Fecha inválida']);
         if ($duration_minutes < 1 || $duration_minutes > 300)
@@ -305,17 +283,17 @@ switch ($method) {
             respond(200, ['success' => true, 'message' => 'Sesión actualizada correctamente.']);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD']);
+            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
         }
         break;
 
     // ── DELETE: eliminar una sessió ───────────────────────────
     case 'DELETE':
         $session_id = intval($_GET['session_id'] ?? 0);
-        $coach_id   = require_coach_id($auth, intval($_GET['coach_id'] ?? 0));
+        $coach_id   = intval($_GET['coach_id']   ?? 0);
 
-        if ($session_id === 0)
-            respond(400, ['success' => false, 'message' => 'Falta session_id']);
+        if ($session_id === 0 || $coach_id === 0)
+            respond(400, ['success' => false, 'message' => 'Faltan session_id y coach_id']);
 
         try {
             $check = $pdo->prepare("SELECT 1 FROM `trainingsession` WHERE session_id = :id AND created_by = :coach LIMIT 1");
@@ -331,7 +309,7 @@ switch ($method) {
             respond(200, ['success' => true, 'message' => 'Sesión personalizada eliminada correctamente.']);
 
         } catch (\PDOException $e) {
-            respond(500, ['success' => false, 'message' => 'Error BD']);
+            respond(500, ['success' => false, 'message' => 'Error BD: ' . $e->getMessage()]);
         }
         break;
 
